@@ -1,0 +1,163 @@
+# OpenEnv Specification - Environment Metadata
+# This file describes your environment to match the OpenEnv standard
+
+name: CustomerSupportTickets
+version: 1.0.0
+description: |
+  A real-world customer support ticket triage environment where an AI agent
+  must categorize incoming support tickets, decide on appropriate responses,
+  and determine when escalation to humans is necessary.
+
+# Author information
+author: "AI Researcher"
+created_at: "2024-04-06"
+
+# Environment type
+type: "decision_making"
+domain: "customer_service"
+
+# Tasks in this environment
+tasks:
+  - id: 1
+    name: "Easy - Categorization"
+    difficulty: "easy"
+    description: "Classify tickets into 4 categories: Billing, Technical, General, Product_Request"
+    num_episodes: 5
+    success_rate_baseline: 0.85
+    
+  - id: 2
+    name: "Medium - Triage & Response"
+    difficulty: "medium"
+    description: "Categorize tickets AND draft appropriate customer responses"
+    num_episodes: 2
+    success_rate_baseline: 0.65
+    
+  - id: 3
+    name: "Hard - Full Resolution"
+    difficulty: "hard"
+    description: "Categorize, respond/escalate, and decide on human escalation for complex cases"
+    num_episodes: 2
+    success_rate_baseline: 0.50
+
+# Observation space specification
+observation_space:
+  type: "dict"
+  properties:
+    ticket_id:
+      type: "string"
+      description: "Unique identifier for the support ticket"
+    
+    customer_text:
+      type: "string"
+      description: "The customer's message (50-200 words)"
+    
+    sentiment_score:
+      type: "float"
+      description: "Customer sentiment (-1.0 = very angry, +1.0 = very happy)"
+      min: -1.0
+      max: 1.0
+    
+    customer_history:
+      type: "array"
+      description: "Previous tickets from this customer"
+      items:
+        type: "string"
+    
+    kb_articles:
+      type: "array"
+      description: "Top 3 relevant knowledge base articles"
+      items:
+        type: "string"
+    
+    urgency_flag:
+      type: ["string", "null"]
+      description: "Current urgency level (set by agent)"
+
+# Action space specification
+action_space:
+  type: "dict"
+  properties:
+    category:
+      type: "string"
+      enum: ["Billing", "Technical", "General", "Product_Request"]
+      description: "Ticket category classification"
+    
+    urgency:
+      type: "string"
+      enum: ["Low", "Medium", "High"]
+      description: "Urgency level assessment"
+    
+    response_action:
+      type: "string"
+      enum: ["draft_response", "use_kb_article_1", "use_kb_article_2", "use_kb_article_3", "escalate_to_human"]
+      description: "How to handle the ticket"
+    
+    draft_text:
+      type: ["string", "null"]
+      description: "Customer response text (if draft_response chosen)"
+
+# Reward specification
+reward_specification:
+  type: "float"
+  min: 0.0
+  max: 1.0
+  description: |
+    Reward signal based on action quality:
+    - Task 1: 1.0 if category correct, 0.0 otherwise
+    - Task 2: 0.4 * category_accuracy + 0.6 * response_quality
+    - Task 3: 0.25 * category + 0.35 * response + 0.40 * escalation_correctness
+
+# Episode structure
+episode_structure:
+  type: "single_step"
+  description: "Each episode is one ticket → one agent decision → one reward"
+  max_steps: 1
+
+# Data specification
+data:
+  total_tickets: 9
+  task_1_tickets: 5
+  task_2_tickets: 2
+  task_3_tickets: 2
+  real_world_inspired: true
+  synthetic_tickets_percentage: 40
+
+# Environment methods
+methods:
+  reset:
+    description: "Start a new ticket episode"
+    returns: "Observation"
+  
+  step:
+    description: "Agent takes action on current ticket"
+    params:
+      - name: "action"
+        type: "Action"
+    returns: ["Reward", "bool (done)", "Info"]
+  
+  state:
+    description: "Get full current environment state"
+    returns: "Dict"
+
+# Submission requirements checklist
+submission_requirements:
+  - name: "Real-world task simulation"
+    status: "✓ Customer support triage"
+  
+  - name: "OpenEnv spec compliance"
+    status: "✓ Observation, Action, Reward models defined"
+  
+  - name: "Minimum 3 tasks with graders"
+    status: "✓ Easy, Medium, Hard with deterministic grading"
+  
+  - name: "Meaningful reward function"
+    status: "✓ Dense + sparse signals, penalizes bad behavior"
+  
+  - name: "Baseline inference script"
+    status: "✓ baseline_inference.py with reproducible scoring"
+  
+  - name: "Deployment to HF Spaces"
+    status: "✓ Dockerfile + requirements.txt provided"
+  
+  - name: "Documentation"
+    status: "✓ README.md with setup instructions"

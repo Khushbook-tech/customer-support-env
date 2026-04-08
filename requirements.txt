@@ -1,0 +1,20 @@
+# Python dependencies for customer-support-env
+# Install with: pip install -r requirements.txt
+
+# Core environment (minimal dependencies)
+# The environment itself uses only Python standard library
+
+# For deployment to Hugging Face Spaces (optional)
+gradio==4.26.0          # For web interface (if creating one)
+
+# For baseline inference with actual LLMs (optional)
+# Uncomment if using OpenAI API
+# openai>=0.27.0
+
+# For advanced similarity scoring (optional)
+# Uncomment if upgrading from simple Jaccard to embeddings
+# sentence-transformers>=2.2.0
+
+# Development tools (optional)
+pytest==7.4.0           # For running tests
+black==23.7.0           # Code formatter
